@@ -9,8 +9,7 @@
     "test": "jest",
     "release:patch": "sh scripts/release.sh bump patch",
     "release:minor": "sh scripts/release.sh bump minor",
-    "release:major": "sh scripts/release.sh bump major",
-    "release:tag": "sh scripts/release.sh tag"
+    "release:major": "sh scripts/release.sh bump major"
   },
   "repository": {
     "type": "git",

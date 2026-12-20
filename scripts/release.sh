@@ -1,13 +1,10 @@
 #!/bin/sh
-# Release helper. master is protected, so a release takes two steps:
+# Release helper. master is protected, so the version bump goes through a PR:
 #
 #   npm run release:patch   (or release:minor / release:major)
 #     Bumps the version on a new release/vX.Y.Z branch, commits and pushes it.
-#     Open a PR from that branch and merge it.
-#
-#   npm run release:tag
-#     Tags the merged version on master and pushes the tag,
-#     which triggers the "Publish to npm" workflow.
+#     Open a PR from that branch and merge it. The "Publish to npm" workflow
+#     then publishes the new version and tags it vX.Y.Z.
 set -eu
 
 version() {
@@ -41,29 +38,16 @@ bump() {
   git commit -m "chore: release v$v"
   git push -u origin "release/v$v"
   echo
-  echo "Open a PR for release/v$v, merge it, then run: npm run release:tag"
+  echo "Open a PR for release/v$v and merge it. Merging publishes v$v to npm."
 }
 
-tag() {
-  require_clean_master
-  v="$(version)"
-  if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
-    echo "Tag v$v already exists on origin. Bump the version first." >&2
-    exit 1
-  fi
-  git tag "v$v"
-  git push origin "v$v"
-  echo
-  echo "Pushed v$v. The \"Publish to npm\" workflow will publish it."
-}
 
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
 case "$cmd" in
   bump) bump "$@" ;;
-  tag) tag ;;
   *)
-    echo "Usage: release.sh bump patch|minor|major | release.sh tag" >&2
+    echo "Usage: release.sh bump patch|minor|major" >&2
     exit 1
     ;;
 esac
