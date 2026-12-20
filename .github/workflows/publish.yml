@@ -1,0 +1,70 @@
+name: Publish to npm
+
+# Manual only: run from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump before publishing (none = publish the version already in package.json)"
+        type: choice
+        options:
+          - none
+          - patch
+          - minor
+          - major
+        default: none
+      dry_run:
+        description: "Dry run (build and pack, but do not publish or push)"
+        type: boolean
+        default: false
+
+# Only one publish at a time.
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only the repository owner may run this. Anyone else's run is skipped.
+    # triggering_actor covers re-runs started by someone other than the original actor.
+    if: github.actor == 'vuk' && github.triggering_actor == 'vuk' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: write # push the version bump commit and tag
+      id-token: write # npm trusted publishing (OIDC) + provenance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      # Trusted publishing needs npm >= 11.5.1
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Bump version
+        if: inputs.bump != 'none'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version ${{ inputs.bump }} -m "chore: release v%s"
+
+      - run: npm run build
+
+      - name: Publish (dry run)
+        if: inputs.dry_run
+        run: npm publish --dry-run
+
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        run: npm publish --provenance --access public
+
+      - name: Push version commit and tag
+        if: inputs.bump != 'none' && !inputs.dry_run
+        run: git push --follow-tags origin HEAD:master
