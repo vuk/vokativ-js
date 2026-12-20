@@ -6,7 +6,11 @@
   "scripts": {
     "start": "node dist/bundle.js",
     "build": "webpack",
-    "test": "jest"
+    "test": "jest",
+    "release:patch": "sh scripts/release.sh bump patch",
+    "release:minor": "sh scripts/release.sh bump minor",
+    "release:major": "sh scripts/release.sh bump major",
+    "release:tag": "sh scripts/release.sh tag"
   },
   "repository": {
     "type": "git",
