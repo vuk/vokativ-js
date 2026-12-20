@@ -3,11 +3,10 @@ name: Publish to npm
 # Runs when a version tag (v1.2.3) is pushed.
 #
 # Release flow (master is protected, so the version bump goes through a PR):
-#   1. On a branch: `npm version patch|minor|major --no-git-tag-version`, open a PR, merge it.
-#   2. Tag the merged commit on master and push the tag:
-#        git switch master && git pull
-#        git tag v$(node -p "require('./package.json').version")
-#        git push origin --tags
+#   1. `npm run release:patch` (or release:minor / release:major) pushes a release/vX.Y.Z
+#      branch with the bump. Open a PR from it and merge it.
+#   2. `npm run release:tag` tags the merged version on master and pushes the tag.
+# See scripts/release.sh.
 on:
   push:
     tags:
