@@ -47,11 +47,12 @@ export class Vocative {
 	*/
 	private strtr(text: string, replacePairs: any): string {
 		var str = text.toString(), key, re;
-		for (key in replacePairs) {
-			if (replacePairs.hasOwnProperty(key)) {
-				re = new RegExp(key, "g");
-				str = str.replace(re, replacePairs[key]);
-			}
+		// Like PHP's strtr, try longer keys first, so that the digraphs
+		// LJ, NJ and DŽ become Љ, Њ and Џ instead of ЛЈ, НЈ and ДЖ.
+		var keys = Object.keys(replacePairs).sort((a, b) => b.length - a.length);
+		for (key of keys) {
+			re = new RegExp(key, "g");
+			str = str.replace(re, replacePairs[key]);
 		}
 		return str;
 	}
