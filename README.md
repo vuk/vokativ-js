@@ -10,6 +10,11 @@ This is a JavaScript port of PHP Vocative case library for Serbian language writ
 
 Original idea and PHP implementation can be found at [Vokativ](https://github.com/avramovic/Vokativ).
 
+## Other ports
+
+- PHP (original): [Vokativ](https://github.com/avramovic/Vokativ)
+- Go: [vokativ-go](https://github.com/dusnm/vokativ-go)
+
 ## Installation
 
 `npm install vokativ-js`
