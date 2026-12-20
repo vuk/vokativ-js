@@ -31,4 +31,14 @@ describe('Testing Vocative methods', () => {
         expect(vocative).toEqual('Vuče');
         expect(v.getCyrillic()).toBe(false);
     });
+
+    it.each([
+        ['Љубица', 'Љубице'],
+        ['Немања', 'Немања'],
+        ['Сужањ', 'Сужњу'],
+        ['Џеј', 'Џеју'],
+    ])('should keep Cyrillic digraph letters intact: %s', async (name, expected) => {
+        expect(v.call(name)).toEqual(expected);
+        expect(await v.make(name)).toEqual(expected);
+    });
 });
